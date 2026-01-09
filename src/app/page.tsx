@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import Encabezado from "@/app/global-components/encabezado";
 import MegaFooter from "@/app/global-components/footer";
 import FormTextField from "@/app/global-components/formTextField";
@@ -320,13 +321,22 @@ export default function LandingFlow() {
 
 					{
 						ActList.map(Act_item => <Grid2 key={Act_item.key} size={{ xs: 12, md: 4 }}>
-							<a className='card-link'
+							<Link 
+								href={Act_item.href}
+								className='card-link'
 								style={{
 									padding: '1rem',
 									gap: '.5rem',
+									textDecoration: 'none',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									justifyContent: 'center',
 								}}
-								href={Act_item.href}>
-								<Act_item.icon />
+							>
+								<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+									<Act_item.icon />
+								</Box>
 
 								<div
 									dangerouslySetInnerHTML={{ __html: Act_item.title }}
@@ -360,7 +370,7 @@ export default function LandingFlow() {
 										}}
 									>{Act_item.desc_larga}</div>
 								</div>
-							</a>
+							</Link>
 						</Grid2>)
 					}
 				</Grid2>
