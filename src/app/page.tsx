@@ -4,7 +4,6 @@ import Link from 'next/link'
 import Encabezado from "@/app/global-components/encabezado";
 import MegaFooter from "@/app/global-components/footer";
 import FormTextField from "@/app/global-components/formTextField";
-import SubmitButton from "@/app/global-components/submitButton";
 import ModalMessage from "@/app/global-components/ModalMessage";
 import {
   Container,

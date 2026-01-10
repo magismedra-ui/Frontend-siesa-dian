@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function POST(request: NextRequest) {
 	try {
@@ -39,10 +39,8 @@ export async function POST(request: NextRequest) {
 		}
 
 		// Hacer la petición al backend
-		const backendUrl = 'http://localhost:3000/api/v1/scheduler/config'
-		const response = await axios.post(backendUrl, backendBody, {
+		const response = await httpClient.post('/api/v1/scheduler/config', backendBody, {
 			headers: {
-				'Content-Type': 'application/json',
 				Authorization: authHeader,
 			},
 		})
@@ -50,7 +48,7 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json(response.data, { status: response.status })
 	} catch (error: any) {
 		console.error('Error en /api/scheduler/config:', error)
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			return NextResponse.json(
 				{
 					message:

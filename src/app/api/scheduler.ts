@@ -1,5 +1,4 @@
-import axios from 'axios'
-import { getToken } from './auth'
+import { clientHttpClient, isAxiosError } from '@/lib/http'
 
 export interface SchedulerConfigRequest {
 	schedulerEnabled: boolean | null
@@ -15,21 +14,11 @@ export const configurarScheduler = async (
 	data: SchedulerConfigRequest
 ): Promise<any> => {
 	try {
-		const token = getToken()
-		if (!token) {
-			throw new Error('No hay token de autenticación')
-		}
-
-		const response = await axios.post('/api/scheduler/config', data, {
-			headers: {
-				'Authorization': `Bearer ${token}`,
-				'Content-Type': 'application/json',
-			},
-		})
+		const response = await clientHttpClient.post('/api/scheduler/config', data)
 
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al configurar el scheduler'
 			)

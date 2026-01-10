@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
-
-const BASE_URL = 'http://localhost:3000/api/v1'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function PUT(
 	request: NextRequest,
-	{ params }: { params: { id: string } }
+	{ params }: { params: Promise<{ id: string }> }
 ) {
 	try {
 		const authHeader = request.headers.get('authorization')
 		const body = await request.json()
-		const id = params.id
+		const { id } = await params
 		
 		if (!authHeader) {
 			return NextResponse.json(
@@ -19,10 +17,9 @@ export async function PUT(
 			)
 		}
 
-		const response = await axios.put(`${BASE_URL}/usuarios/${id}`, body, {
+		const response = await httpClient.put(`/api/v1/usuarios/${id}`, body, {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -30,7 +27,7 @@ export async function PUT(
 	} catch (error) {
 		console.error('Error en PUT usuarios:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || 'Error al actualizar usuario'
 			return NextResponse.json({ message }, { status })
@@ -45,11 +42,11 @@ export async function PUT(
 
 export async function DELETE(
 	request: NextRequest,
-	{ params }: { params: { id: string } }
+	{ params }: { params: Promise<{ id: string }> }
 ) {
 	try {
 		const authHeader = request.headers.get('authorization')
-		const id = params.id
+		const { id } = await params
 		
 		if (!authHeader) {
 			return NextResponse.json(
@@ -58,10 +55,9 @@ export async function DELETE(
 			)
 		}
 
-		await axios.delete(`${BASE_URL}/usuarios/${id}`, {
+		await httpClient.delete(`/api/v1/usuarios/${id}`, {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -69,7 +65,7 @@ export async function DELETE(
 	} catch (error) {
 		console.error('Error en DELETE usuarios:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || 'Error al eliminar usuario'
 			return NextResponse.json({ message }, { status })

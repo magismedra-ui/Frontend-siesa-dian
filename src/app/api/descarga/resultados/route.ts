@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function GET(request: NextRequest) {
 	try {
@@ -21,13 +21,10 @@ export async function GET(request: NextRequest) {
 		params.append('page', page)
 		params.append('limit', limit)
 
-		const url = `http://localhost:3000/api/v1/resultados?${params.toString()}`
-
 		// Hacer la petición al backend
-		const response = await axios.get(url, {
+		const response = await httpClient.get(`/api/v1/resultados?${params.toString()}`, {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -35,7 +32,7 @@ export async function GET(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en resultados API route:', error)
 
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message =
 				error.response?.data?.message || 'Error al obtener resultados'

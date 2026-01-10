@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { clientHttpClient, isAxiosError } from '@/lib/http'
 import { getToken } from './auth'
 
 export interface LogEntry {
@@ -70,11 +70,7 @@ export const getLogs = async (filters: LogsFilters = {}): Promise<LogEntry[]> =>
 		console.log('getLogs - Token presente:', !!tokenToUse)
 		console.log('getLogs - Filtros:', filters)
 
-		const response = await axios.get<LogEntry[]>(url, {
-			headers: {
-				'Authorization': `Bearer ${tokenToUse}`,
-				'Content-Type': 'application/json',
-			},
+		const response = await clientHttpClient.get<LogEntry[]>(url, {
 			validateStatus: function (status) {
 				return status < 500 // No lanzar error para códigos 4xx, solo para 5xx
 			},
@@ -119,7 +115,7 @@ export const getLogs = async (filters: LogsFilters = {}): Promise<LogEntry[]> =>
 	} catch (error) {
 		console.error('getLogs - Error completo:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const errorMessage = error.response?.data?.message 
 				|| error.response?.data?.error
 				|| error.message

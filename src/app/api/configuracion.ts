@@ -1,20 +1,4 @@
-import axios from 'axios'
-import { getToken } from './auth'
-
-/**
- * Obtiene los headers con el token de autenticación
- */
-const getAuthHeaders = () => {
-	const token = getToken()
-	if (!token) {
-		throw new Error('No hay token de autenticación')
-	}
-
-	return {
-		'Authorization': `Bearer ${token}`,
-		'Content-Type': 'application/json',
-	}
-}
+import { clientHttpClient, isAxiosError } from '@/lib/http'
 
 // ==================== INTERFACES ====================
 
@@ -49,11 +33,10 @@ export interface Usuario {
  */
 export const getParametros = async (): Promise<Parametro[]> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.get('/api/configuracion/parametros', { headers })
+		const response = await clientHttpClient.get('/api/configuracion/parametros')
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al obtener parámetros'
 			)
@@ -67,11 +50,10 @@ export const getParametros = async (): Promise<Parametro[]> => {
  */
 export const createParametro = async (parametro: Parametro): Promise<Parametro> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.post('/api/configuracion/parametros', parametro, { headers })
+		const response = await clientHttpClient.post('/api/configuracion/parametros', parametro)
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al crear parámetro'
 			)
@@ -85,11 +67,10 @@ export const createParametro = async (parametro: Parametro): Promise<Parametro> 
  */
 export const updateParametro = async (id: number, parametro: Parametro): Promise<Parametro> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.put('/api/configuracion/parametros', { ...parametro, id }, { headers })
+		const response = await clientHttpClient.put('/api/configuracion/parametros', { ...parametro, id })
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al actualizar parámetro'
 			)
@@ -105,11 +86,10 @@ export const updateParametro = async (id: number, parametro: Parametro): Promise
  */
 export const getRoles = async (): Promise<Rol[]> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.get('/api/configuracion/roles', { headers })
+		const response = await clientHttpClient.get('/api/configuracion/roles')
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al obtener roles'
 			)
@@ -123,11 +103,10 @@ export const getRoles = async (): Promise<Rol[]> => {
  */
 export const createRol = async (rol: Rol): Promise<Rol> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.post('/api/configuracion/roles', rol, { headers })
+		const response = await clientHttpClient.post('/api/configuracion/roles', rol)
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al crear rol'
 			)
@@ -141,11 +120,10 @@ export const createRol = async (rol: Rol): Promise<Rol> => {
  */
 export const updateRol = async (id: number, rol: Rol): Promise<Rol> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.put(`/api/configuracion/roles/${id}`, rol, { headers })
+		const response = await clientHttpClient.put(`/api/configuracion/roles/${id}`, rol)
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al actualizar rol'
 			)
@@ -159,10 +137,9 @@ export const updateRol = async (id: number, rol: Rol): Promise<Rol> => {
  */
 export const deleteRol = async (id: number): Promise<void> => {
 	try {
-		const headers = getAuthHeaders()
-		await axios.delete(`/api/configuracion/roles/${id}`, { headers })
+		await clientHttpClient.delete(`/api/configuracion/roles/${id}`)
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al eliminar rol'
 			)
@@ -178,11 +155,10 @@ export const deleteRol = async (id: number): Promise<void> => {
  */
 export const getUsuarios = async (): Promise<Usuario[]> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.get('/api/configuracion/usuarios', { headers })
+		const response = await clientHttpClient.get('/api/configuracion/usuarios')
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al obtener usuarios'
 			)
@@ -196,11 +172,10 @@ export const getUsuarios = async (): Promise<Usuario[]> => {
  */
 export const createUsuario = async (usuario: Usuario): Promise<Usuario> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.post('/api/configuracion/usuarios', usuario, { headers })
+		const response = await clientHttpClient.post('/api/configuracion/usuarios', usuario)
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al crear usuario'
 			)
@@ -214,11 +189,10 @@ export const createUsuario = async (usuario: Usuario): Promise<Usuario> => {
  */
 export const updateUsuario = async (id: number, usuario: Usuario): Promise<Usuario> => {
 	try {
-		const headers = getAuthHeaders()
-		const response = await axios.put(`/api/configuracion/usuarios/${id}`, usuario, { headers })
+		const response = await clientHttpClient.put(`/api/configuracion/usuarios/${id}`, usuario)
 		return response.data
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al actualizar usuario'
 			)
@@ -232,10 +206,9 @@ export const updateUsuario = async (id: number, usuario: Usuario): Promise<Usuar
  */
 export const deleteUsuario = async (id: number): Promise<void> => {
 	try {
-		const headers = getAuthHeaders()
-		await axios.delete(`/api/configuracion/usuarios/${id}`, { headers })
+		await clientHttpClient.delete(`/api/configuracion/usuarios/${id}`)
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al eliminar usuario'
 			)

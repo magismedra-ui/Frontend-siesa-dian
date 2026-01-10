@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
-
-const BASE_URL = 'http://localhost:3000/api/v1'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function POST(request: NextRequest) {
 	try {
@@ -16,13 +14,12 @@ export async function POST(request: NextRequest) {
 		}
 
 		// Aquí puedes agregar el endpoint real cuando esté disponible
-		const response = await axios.post(
-			`${BASE_URL}/procesos/ejecutar`,
+		const response = await httpClient.post(
+			'/api/v1/procesos/ejecutar',
 			body,
 			{
 				headers: {
 					'Authorization': authHeader,
-					'Content-Type': 'application/json',
 				},
 			}
 		)
@@ -31,7 +28,7 @@ export async function POST(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en ejecutar:', error)
 
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message =
 				error.response?.data?.message || 'Error al ejecutar el proceso'

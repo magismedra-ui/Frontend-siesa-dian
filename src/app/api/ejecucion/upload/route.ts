@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
+import { httpClient, isAxiosError } from '@/lib/http'
 import FormData from 'form-data'
-
-const BASE_URL = 'http://localhost:3000/api/v1'
 
 export async function POST(request: NextRequest) {
 	try {
@@ -53,8 +51,8 @@ export async function POST(request: NextRequest) {
 			contentType: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 		} as any)
 
-		const response = await axios.post(
-			`${BASE_URL}/procesos/upload`,
+		const response = await httpClient.post(
+			'/api/v1/procesos/upload',
 			axiosFormData,
 			{
 				headers: {
@@ -69,7 +67,7 @@ export async function POST(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en upload:', error)
 
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || 'Error al subir el archivo'
 			return NextResponse.json({ message }, { status })

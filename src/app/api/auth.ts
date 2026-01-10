@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { clientHttpClient, isAxiosError } from '@/lib/http'
 
 export interface LoginRequest {
 	email: string
@@ -24,19 +24,14 @@ export interface DecodedToken {
 export const login = async (credentials: LoginRequest): Promise<string> => {
 	try {
 		// Usar la ruta API de Next.js como proxy para evitar problemas de CORS
-		const response = await axios.post<LoginResponse>(
+		const response = await clientHttpClient.post<LoginResponse>(
 			'/api/auth/login',
-			credentials,
-			{
-				headers: {
-					'Content-Type': 'application/json',
-				},
-			}
+			credentials
 		)
 
 		return response.data.token
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al realizar el login'
 			)

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
-
-const BASE_URL = 'http://localhost:3000/api/v1'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function GET(request: NextRequest) {
 	try {
@@ -23,15 +21,14 @@ export async function GET(request: NextRequest) {
 		})
 
 		const queryString = params.toString()
-		const url = `${BASE_URL}/logs${queryString ? `?${queryString}` : ''}`
+		const url = `/api/v1/logs${queryString ? `?${queryString}` : ''}`
 
 		console.log('Proxy GET logs - URL:', url)
 		console.log('Proxy GET logs - Headers:', { Authorization: authHeader ? 'Bearer ***' : 'No auth' })
 
-		const response = await axios.get(url, {
+		const response = await httpClient.get(url, {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -43,7 +40,7 @@ export async function GET(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en GET logs:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || error.message || 'Error al obtener logs'
 			console.error('Error detallado:', {

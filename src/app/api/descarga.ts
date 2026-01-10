@@ -1,20 +1,4 @@
-import axios from 'axios'
-import { getToken } from './auth'
-
-/**
- * Obtiene los headers con el token de autenticación
- */
-const getAuthHeaders = () => {
-	const token = getToken()
-	if (!token) {
-		throw new Error('No hay token de autenticación')
-	}
-
-	return {
-		'Authorization': `Bearer ${token}`,
-		'Content-Type': 'application/json',
-	}
-}
+import { clientHttpClient, isAxiosError } from '@/lib/http'
 
 // ==================== INTERFACES ====================
 
@@ -64,14 +48,12 @@ export const getResultados = async (
 	limit: number = 10
 ): Promise<ResultadosResponse> => {
 	try {
-		const headers = getAuthHeaders()
 		const params = new URLSearchParams()
 		params.append('page', (page + 1).toString()) // Backend generalmente usa página base 1
 		params.append('limit', limit.toString())
 
-		const response = await axios.get(
-			`/api/descarga/resultados?${params.toString()}`,
-			{ headers }
+		const response = await clientHttpClient.get(
+			`/api/descarga/resultados?${params.toString()}`
 		)
 		
 		// Si la respuesta es un array directo, convertirla al formato esperado
@@ -105,7 +87,7 @@ export const getResultados = async (
 			totalPages: 0,
 		}
 	} catch (error) {
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			throw new Error(
 				error.response?.data?.message || 'Error al obtener resultados'
 			)
@@ -124,14 +106,12 @@ export const buscarDocumentosStaging = async (
 	num_factura: string
 ): Promise<DocumentosStagingResponse> => {
 	try {
-		const headers = getAuthHeaders()
 		const params = new URLSearchParams()
 		params.append('nit_proveedor', nit_proveedor)
 		params.append('num_factura', num_factura)
 
-		const response = await axios.get(
-			`/api/descarga/documentos-staging/buscar?${params.toString()}`,
-			{ headers }
+		const response = await clientHttpClient.get(
+			`/api/descarga/documentos-staging/buscar?${params.toString()}`
 		)
 		
 		console.log('Respuesta completa de documentos-staging:', response.data)

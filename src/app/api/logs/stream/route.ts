@@ -1,6 +1,20 @@
 import { NextRequest } from 'next/server'
 
-const BASE_URL = 'http://localhost:3000/api/v1'
+/**
+ * Obtiene la URL base del API desde las variables de entorno
+ */
+const getApiBaseUrl = (): string => {
+	const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL
+
+	if (!baseUrl) {
+		throw new Error(
+			'NEXT_PUBLIC_API_BASE_URL no está definida en las variables de entorno. ' +
+			'Por favor, crea un archivo .env.local con NEXT_PUBLIC_API_BASE_URL=http://localhost:3000'
+		)
+	}
+
+	return baseUrl.replace(/\/$/, '')
+}
 
 export async function GET(request: NextRequest) {
 	// Obtener token de query params (EventSource no permite headers personalizados)
@@ -27,7 +41,8 @@ export async function GET(request: NextRequest) {
 	})
 
 	const queryString = params.toString()
-	const backendUrl = `${BASE_URL}/logs/stream${queryString ? `?${queryString}` : ''}`
+	const baseUrl = getApiBaseUrl()
+	const backendUrl = `${baseUrl}/api/v1/logs/stream${queryString ? `?${queryString}` : ''}`
 
 	// Crear un stream que proxea la conexión al backend
 	const encoder = new TextEncoder()
@@ -35,6 +50,9 @@ export async function GET(request: NextRequest) {
 
 	console.log('Proxy SSE - Conectando a:', backendUrl)
 	console.log('Proxy SSE - Token presente:', !!tokenParam)
+
+	let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
+	let isStreamClosed = false
 
 	const stream = new ReadableStream({
 		async start(controller) {
@@ -52,33 +70,56 @@ export async function GET(request: NextRequest) {
 				if (!response.ok) {
 					const errorText = await response.text()
 					console.error('Proxy SSE - Backend error:', response.status, errorText)
-					controller.error(new Error(`Backend error: ${response.status} - ${errorText}`))
+					isStreamClosed = true
+					try {
+						controller.error(new Error(`Backend error: ${response.status} - ${errorText}`))
+					} catch (err) {
+						// Controller ya estaba cerrado, ignorar
+					}
 					return
 				}
 
 				if (!response.body) {
 					console.error('Proxy SSE - No response body')
-					controller.error(new Error('No response body'))
+					isStreamClosed = true
+					try {
+						controller.error(new Error('No response body'))
+					} catch (err) {
+						// Controller ya estaba cerrado, ignorar
+					}
 					return
 				}
 
-				const reader = response.body.getReader()
+				reader = response.body.getReader()
 				console.log('Proxy SSE - Stream iniciado, leyendo datos...')
 
 				const pump = async () => {
 					try {
 						let buffer = ''
 						
-						while (true) {
-							const { done, value } = await reader.read()
+						while (!isStreamClosed) {
+							const { done, value } = await reader!.read()
 							
 							if (done) {
 								console.log('Proxy SSE - Stream terminado')
-								if (buffer) {
-									// Enviar cualquier dato que quede en el buffer
-									controller.enqueue(encoder.encode(buffer))
+								if (buffer && !isStreamClosed) {
+									try {
+										// Enviar cualquier dato que quede en el buffer
+										controller.enqueue(encoder.encode(buffer))
+									} catch (err) {
+										// Controller ya estaba cerrado, ignorar
+									}
 								}
-								controller.close()
+								isStreamClosed = true
+								try {
+									controller.close()
+								} catch (err) {
+									// Controller ya estaba cerrado, ignorar
+								}
+								break
+							}
+
+							if (isStreamClosed) {
 								break
 							}
 
@@ -96,23 +137,65 @@ export async function GET(request: NextRequest) {
 								}
 							}
 							
-							// Enviar el chunk original al cliente
-							controller.enqueue(value)
+							// Enviar el chunk original al cliente solo si el stream no está cerrado
+							if (!isStreamClosed) {
+								try {
+									controller.enqueue(value)
+								} catch (err) {
+									// Controller ya estaba cerrado
+									console.log('Proxy SSE - Controller cerrado, deteniendo pump')
+									isStreamClosed = true
+									break
+								}
+							}
 						}
-					} catch (error) {
-						console.error('Proxy SSE - Error leyendo stream:', error)
-						controller.error(error)
+					} catch (error: any) {
+						// Ignorar errores si el stream ya está cerrado o cancelado
+						if (error?.name !== 'AbortError' && !isStreamClosed) {
+							console.error('Proxy SSE - Error leyendo stream:', error)
+							isStreamClosed = true
+							try {
+								controller.error(error)
+							} catch (err) {
+								// Controller ya estaba cerrado, ignorar
+							}
+						}
+					} finally {
+						// Asegurar que el reader se libere
+						if (reader) {
+							try {
+								await reader.cancel()
+							} catch (err) {
+								// Reader ya cancelado, ignorar
+							}
+							try {
+								reader.releaseLock()
+							} catch (err) {
+								// Reader ya liberado, ignorar
+							}
+						}
 					}
 				}
 
 				pump()
 			} catch (error) {
 				console.error('Proxy SSE - Error en fetch:', error)
-				controller.error(error)
+				isStreamClosed = true
+				try {
+					controller.error(error)
+				} catch (err) {
+					// Controller ya estaba cerrado, ignorar
+				}
 			}
 		},
 		cancel() {
 			console.log('Proxy SSE - Stream cancelado')
+			isStreamClosed = true
+			if (reader) {
+				reader.cancel().catch(() => {
+					// Ignorar errores al cancelar
+				})
+			}
 		},
 	})
 

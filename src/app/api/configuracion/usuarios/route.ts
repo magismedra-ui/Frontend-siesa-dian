@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import axios from 'axios'
-
-const BASE_URL = 'http://localhost:3000/api/v1'
+import { httpClient, isAxiosError } from '@/lib/http'
 
 export async function GET(request: NextRequest) {
 	try {
@@ -14,10 +12,9 @@ export async function GET(request: NextRequest) {
 			)
 		}
 
-		const response = await axios.get(`${BASE_URL}/usuarios`, {
+		const response = await httpClient.get('/api/v1/usuarios', {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -25,7 +22,7 @@ export async function GET(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en GET usuarios:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || 'Error al obtener usuarios'
 			return NextResponse.json({ message }, { status })
@@ -50,10 +47,9 @@ export async function POST(request: NextRequest) {
 			)
 		}
 
-		const response = await axios.post(`${BASE_URL}/usuarios`, body, {
+		const response = await httpClient.post('/api/v1/usuarios', body, {
 			headers: {
 				'Authorization': authHeader,
-				'Content-Type': 'application/json',
 			},
 		})
 
@@ -61,7 +57,7 @@ export async function POST(request: NextRequest) {
 	} catch (error) {
 		console.error('Error en POST usuarios:', error)
 		
-		if (axios.isAxiosError(error)) {
+		if (isAxiosError(error)) {
 			const status = error.response?.status || 500
 			const message = error.response?.data?.message || 'Error al crear usuario'
 			return NextResponse.json({ message }, { status })
